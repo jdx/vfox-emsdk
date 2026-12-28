@@ -9,7 +9,7 @@
 ## Prerequisites
 
 - [git](https://git-scm.com)
-- [python3](https://www.python.org) - required by emsdk
+- [python3](https://www.python.org) - required by emsdk; with mise, `mise use python emsdk` is enough
 - [cmake](https://cmake.org) - required for building from source
 
 ## Installation
