@@ -60,3 +60,21 @@ jobs:
         run: |
           mise i emsdk@4.0.0
           mise x emsdk@4.0.0 -- emcc --version | grep -E '4\.0\.0'
+
+      # Only mise's Python is available here, so this fails unless the plugin
+      # declares that it depends on python.
+      - name: Test emsdk installation with Python from mise
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PATH = ($env:PATH -split ';' | Where-Object {
+            $_ -and -not (Test-Path (Join-Path $_ 'python.exe'))
+          }) -join ';'
+          if (Get-Command python -ErrorAction SilentlyContinue) { throw 'python is still on PATH' }
+          mise uninstall emsdk@4.0.0
+          $project = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\emsdk-python"
+          Set-Location $project
+          Set-Content mise.toml "[tools]`npython = '3.13'`nemsdk = '4.0.0'"
+          mise trust
+          mise install
+          if ($LASTEXITCODE -ne 0) { throw 'mise install failed' }
